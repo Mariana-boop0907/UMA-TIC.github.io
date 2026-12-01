@@ -59,14 +59,17 @@ function limpiarFiltros() {
 }
 
 function filtrarCapsulas() {
-    const area = document.getElementById('filtroAreaSelect').value;
-    const formato = document.getElementById('filtroFormatoSelect').value;
+    const areaSelect = document.getElementById('filtroAreaSelect');
+    const formatoSelect = document.getElementById('filtroFormatoSelect');
+    const area = areaSelect ? areaSelect.value : 'Todas';
+    const formato = formatoSelect ? formatoSelect.value : 'Todos';
 
     const textoCentral = document.getElementById('busquedaCentral') ? document.getElementById('busquedaCentral').value.toLowerCase().trim() : '';
     const textoHeader = document.getElementById('busquedaHeader') ? document.getElementById('busquedaHeader').value.toLowerCase().trim() : '';
     const query = textoCentral || textoHeader;
 
     const grid = document.getElementById('gridCapsulas');
+    if (!grid) return;
 
     const filtradas = listaCapsulas.filter(cap => {
         const cumpleArea = (area === 'Todas' || cap.area === area);
@@ -161,7 +164,6 @@ function verDetalleCapsula(id) {
     const contenedor = document.getElementById('detalleCapsulaContenido');
     if (!contenedor) return;
 
-    // Si la cápsula trae su propio HTML interactivo (como Capsula_SQL_CRUD, Capsula_Sistemas o Capsula_Datos)
     if (cap.html) {
         contenedor.innerHTML = `${cap.estilos || ''}${cap.html}`;
         if (typeof cap.init === 'function') {
@@ -171,7 +173,6 @@ function verDetalleCapsula(id) {
         return;
     }
 
-    // Plantilla estándar para cápsulas con estructura clásica
     const resumen = cap.resumenCorto || cap.resumen || '';
     const bannerHtml = cap.imagenBanner
         ? `<div class="mt-4">
@@ -294,6 +295,6 @@ function buscarEtiqueta(tag) {
     ejecutarBusquedaCentral();
 }
 
-window.onload = function () {
+document.addEventListener('DOMContentLoaded', function () {
     filtrarCapsulas();
-};
+});
