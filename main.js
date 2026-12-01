@@ -35,8 +35,11 @@ function toggleMenuMobil() {
 
 function filtrarPorArea(area) {
     navegarA('catalogo');
-    document.getElementById('filtroAreaSelect').value = area;
-    document.getElementById('filtroFormatoSelect').value = 'Todos';
+    const selectArea = document.getElementById('filtroAreaSelect');
+    const selectFormato = document.getElementById('filtroFormatoSelect');
+    if (selectArea) selectArea.value = area;
+    if (selectFormato) selectFormato.value = 'Todos';
+
     const inputCentral = document.getElementById('busquedaCentral');
     const inputHeader = document.getElementById('busquedaHeader');
     if (inputCentral) inputCentral.value = '';
@@ -58,6 +61,21 @@ function limpiarFiltros() {
     filtrarCapsulas();
 }
 
+function coincideAreaSeleccionada(capArea, areaSeleccionada) {
+    if (!areaSeleccionada || areaSeleccionada === 'Todas') return true;
+    if (capArea === areaSeleccionada) return true;
+
+    if (areaSeleccionada === 'Datos, sistemas de información e inteligencia artificial') {
+        return ['Datos', 'Bases de Datos', 'Gestión'].includes(capArea);
+    }
+
+    if (areaSeleccionada === 'Gestión, innovación y administración tecnológica') {
+        return ['Gestión', 'Gestión Tecnológica'].includes(capArea);
+    }
+
+    return false;
+}
+
 function filtrarCapsulas() {
     const areaSelect = document.getElementById('filtroAreaSelect');
     const formatoSelect = document.getElementById('filtroFormatoSelect');
@@ -72,7 +90,7 @@ function filtrarCapsulas() {
     if (!grid) return;
 
     const filtradas = listaCapsulas.filter(cap => {
-        const cumpleArea = (area === 'Todas' || cap.area === area);
+        const cumpleArea = coincideAreaSeleccionada(cap.area, area);
         const cumpleFormato = (formato === 'Todos' || cap.formato === formato);
         const descripcion = cap.explicacion || cap.resumen || '';
 
