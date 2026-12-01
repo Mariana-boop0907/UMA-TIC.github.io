@@ -6,8 +6,11 @@ const listaCapsulas = [
     typeof capsulaDatos !== 'undefined' ? capsulaDatos : null,
     typeof capsulaSqlCrud !== 'undefined' ? capsulaSqlCrud : null,
     typeof capsulaGestion !== 'undefined' ? capsulaGestion : null,
-    typeof capsulaInvestigacion !== 'undefined' ? capsulaInvestigacion : null
-].filter(Boolean);
+    typeof capsulaInvestigacion !== 'undefined' ? capsulaInvestigacion : null,
+    typeof Capsula_SQL_CRUD !== 'undefined' ? Capsula_SQL_CRUD : null,
+    typeof Capsula_Sistemas !== 'undefined' ? Capsula_Sistemas : null,
+    typeof Capsula_Datos !== 'undefined' ? Capsula_Datos : null
+].flat().filter(Boolean);
 
 function navegarA(idSeccion) {
     document.querySelectorAll('.seccion-pagina').forEach(sec => sec.classList.add('hidden'));
@@ -68,10 +71,11 @@ function filtrarCapsulas() {
     const filtradas = listaCapsulas.filter(cap => {
         const cumpleArea = (area === 'Todas' || cap.area === area);
         const cumpleFormato = (formato === 'Todos' || cap.formato === formato);
+        const descripcion = cap.explicacion || cap.resumen || '';
 
         const coincideTexto = !query ||
-            cap.titulo.toLowerCase().includes(query) ||
-            cap.explicacion.toLowerCase().includes(query) ||
+            (cap.titulo && cap.titulo.toLowerCase().includes(query)) ||
+            descripcion.toLowerCase().includes(query) ||
             (cap.tags && cap.tags.some(tag => tag.toLowerCase().includes(query)));
 
         return cumpleArea && cumpleFormato && coincideTexto;
@@ -103,7 +107,7 @@ function filtrarCapsulas() {
             colorHeader = 'bg-indigo-900 border-indigo-500/40 text-amber-200';
             colorBoton = 'bg-indigo-600 hover:bg-indigo-700 border-indigo-400 text-white';
             colorFormato = 'text-indigo-700';
-        } else if (cap.area.includes('Datos')) {
+        } else if (cap.area.includes('Datos') || cap.area.includes('Bases de Datos')) {
             colorHeader = 'bg-purple-900 border-purple-500/40 text-amber-200';
             colorBoton = 'bg-purple-600 hover:bg-purple-700 border-purple-400 text-white';
             colorFormato = 'text-purple-700';
@@ -121,6 +125,9 @@ function filtrarCapsulas() {
             colorFormato = 'text-rose-700';
         }
 
+        const descripcionTarjeta = cap.explicacion || cap.resumen || '';
+        const argId = typeof cap.id === 'string' ? `'${cap.id}'` : cap.id;
+
         grid.innerHTML += `
             <div class="bg-white rounded-2xl shadow-md border border-slate-200 hover:shadow-xl transition duration-300 flex flex-col overflow-hidden group">
                 <div class="${colorHeader} p-4 flex justify-between items-center border-b">
@@ -130,14 +137,14 @@ function filtrarCapsulas() {
                 <div class="p-5 flex-grow flex flex-col justify-between">
                     <div>
                         <h3 class="font-bold text-slate-900 text-base group-hover:text-vino-800 transition mb-2">${cap.titulo}</h3>
-                        <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">${cap.explicacion}</p>
+                        <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">${descripcionTarjeta}</p>
                     </div>
                     <div>
                         <div class="flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-3 mb-4">
                             <span>Nivel: <strong class="text-slate-700">${cap.nivel}</strong></span>
                             <span>Formato: <strong class="${colorFormato}">${cap.formato}</strong></span>
                         </div>
-                        <button type="button" onclick="verDetalleCapsula(${cap.id})" class="w-full ${colorBoton} font-medium text-xs py-2.5 rounded-lg transition text-center shadow border">
+                        <button type="button" onclick="verDetalleCapsula(${argId})" class="w-full ${colorBoton} font-medium text-xs py-2.5 rounded-lg transition text-center shadow border">
                             Ver Cápsula / Iniciar
                         </button>
                     </div>
@@ -151,20 +158,42 @@ function verDetalleCapsula(id) {
     const cap = listaCapsulas.find(item => item.id === id);
     if (!cap) return;
 
-    const resumen = cap.resumenCorto || '';
+    const contenedor = document.getElementById('detalleCapsulaContenido');
+    if (!contenedor) return;
+
+    // Si la cápsula trae su propio HTML interactivo (como Capsula_SQL_CRUD, Capsula_Sistemas o Capsula_Datos)
+    if (cap.html) {
+        contenedor.innerHTML = `${cap.estilos || ''}${cap.html}`;
+        if (typeof cap.init === 'function') {
+            cap.init();
+        }
+        navegarA('capsula');
+        return;
+    }
+
+    // Plantilla estándar para cápsulas con estructura clásica
+    const resumen = cap.resumenCorto || cap.resumen || '';
     const bannerHtml = cap.imagenBanner
         ? `<div class="mt-4">
             <img src="${cap.imagenBanner}" alt="${cap.altBanner || cap.titulo}" class="w-48 sm:w-56 h-auto rounded-xl bg-white p-2.5 shadow-md border border-white/20">
         </div>`
         : '';
 
-    const contenedor = document.getElementById('detalleCapsulaContenido');
+    const opcionesHtml = Array.isArray(cap.opciones)
+        ? cap.opciones.map((opt, idx) => `
+            <button type="button" onclick="evaluarRespuesta(${idx === cap.respuestaCorrecta}, ${typeof cap.id === 'string' ? `'${cap.id}'` : cap.id})" class="text-left p-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition text-slate-700">
+                ${opt}
+            </button>
+        `).join('')
+        : '';
+
     contenedor.innerHTML = `
         <div class="text-white p-6 border-b-4 border-dorado-500" style="background-color: #630037;">
             <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">${cap.area}</span>
             <h2 class="text-2xl font-bold mt-1">${cap.titulo}</h2>
             ${resumen ? `<p class="text-sm text-vino-100 mt-2 max-w-3xl leading-relaxed">${resumen}</p>` : ''}
             ${bannerHtml}
+
             <p class="text-xs text-vino-200 mt-3">Validado por la Academia UNRC | Nivel ${cap.nivel} • ${cap.duracion}</p>
         </div>
         <div class="p-6 sm:p-8 space-y-8">
@@ -173,7 +202,7 @@ function verDetalleCapsula(id) {
                     <span class="bg-vino-800 text-white rounded-full w-6 h-6 inline-flex items-center justify-center text-xs mr-2">1</span>
                     Explicación Breve
                 </h3>
-                <p class="text-sm text-slate-700 leading-relaxed pl-0 sm:pl-8">${cap.explicacion}</p>
+                <p class="text-sm text-slate-700 leading-relaxed pl-0 sm:pl-8">${cap.explicacion || ''}</p>
             </div>
 
             <div id="bloque-recurso-capsula" class="space-y-2">
@@ -181,7 +210,7 @@ function verDetalleCapsula(id) {
                     <span class="bg-vino-800 text-white rounded-full w-6 h-6 inline-flex items-center justify-center text-xs mr-2">2</span>
                     Recurso Multimedia / Interactivo
                 </h3>
-                <div class="pl-0 sm:pl-8">${cap.recursoHtml}</div>
+                <div class="pl-0 sm:pl-8">${cap.recursoHtml || ''}</div>
             </div>
 
             <div class="space-y-3">
@@ -190,19 +219,20 @@ function verDetalleCapsula(id) {
                     Ejercicio Práctico
                 </h3>
                 <div class="pl-0 sm:pl-8 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <p class="text-xs font-bold text-slate-800">${cap.ejercicioPregunta}</p>
+                    <p class="text-xs font-bold text-slate-800">${cap.ejercicioPregunta || ''}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                        ${cap.opciones.map((opt, idx) => `
-                            <button type="button" onclick="evaluarRespuesta(${idx === cap.respuestaCorrecta}, ${cap.id})" class="text-left p-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition text-slate-700">
-                                ${opt}
-                            </button>
-                        `).join('')}
+                        ${opcionesHtml}
                     </div>
                     <div id="retroalimentacion-ejercicio" class="hidden p-3 rounded-lg text-xs border"></div>
                 </div>
             </div>
         </div>
     `;
+
+    if (typeof cap.init === 'function') {
+        cap.init();
+    }
+
     navegarA('capsula');
 }
 
