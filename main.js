@@ -7,9 +7,9 @@ const listaCapsulas = [
     typeof capsulaSqlCrud !== 'undefined' ? capsulaSqlCrud : null,
     typeof capsulaGestion !== 'undefined' ? capsulaGestion : null,
     typeof capsulaInvestigacion !== 'undefined' ? capsulaInvestigacion : null,
-    typeof Capsula_SQL_CRUD !== 'undefined' ? Capsula_SQL_CRUD : null,
-    typeof Capsula_Sistemas !== 'undefined' ? Capsula_Sistemas : null,
-    typeof Capsula_Datos !== 'undefined' ? Capsula_Datos : null
+    typeof capsulaIA !== 'undefined' ? capsulaIA : null,
+    typeof capsulaSI !== 'undefined' ? capsulaSI : null,
+    typeof capsulaBD !== 'undefined' ? capsulaBD : null
 ].flat().filter(Boolean);
 
 function navegarA(idSeccion) {
@@ -66,7 +66,7 @@ function coincideAreaSeleccionada(capArea, areaSeleccionada) {
     if (capArea === areaSeleccionada) return true;
 
     if (areaSeleccionada === 'Datos, sistemas de información e inteligencia artificial') {
-        return ['Datos', 'Bases de Datos', 'Gestión'].includes(capArea);
+        return ['Datos', 'Bases de Datos', 'Sistemas de Información'].includes(capArea);
     }
 
     if (areaSeleccionada === 'Gestión, innovación y administración tecnológica') {
@@ -250,6 +250,9 @@ function verDetalleCapsula(id) {
 
     if (typeof cap.init === 'function') {
         cap.init();
+    }
+    if (cap.id === 203 && typeof runSQLSim === 'function') {
+        runSQLSim('all', null);
     }
 
     navegarA('capsula');
