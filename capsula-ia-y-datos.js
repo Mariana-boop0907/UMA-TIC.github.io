@@ -559,8 +559,7 @@ function tapZoneToReturn(ev, bankId) {
     }
 }
 
-function verifyDnD(prefix) {
-    if (prefix !== 'ia') return;
+function verifyDnDIA() {
     const bank = document.getElementById('ia-dnd-bank');
     const zones = document.querySelectorAll('#uma-full-ia .drop-zone');
     const fb = document.getElementById('ia-dnd-feedback');
@@ -600,8 +599,7 @@ function verifyDnD(prefix) {
     }
 }
 
-function resetDnD(prefix) {
-    if (prefix !== 'ia') return;
+function resetDnDIA() {
     const bank = document.getElementById('ia-dnd-bank');
     const chips = Array.from(document.querySelectorAll('#uma-full-ia .drag-item')).sort((a, b) => a.id.localeCompare(b.id));
     chips.forEach(chip => {
@@ -613,8 +611,7 @@ function resetDnD(prefix) {
     if (fb) fb.classList.add('hidden');
 }
 
-function gradeQuiz(prefix) {
-    if (prefix !== 'ia') return;
+function gradeQuizIA() {
     let score = 0;
 
     const q1Sel = document.querySelector('input[name="ia_q1"]:checked');
