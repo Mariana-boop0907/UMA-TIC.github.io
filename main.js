@@ -319,3 +319,21 @@ function buscarEtiqueta(tag) {
 document.addEventListener('DOMContentLoaded', function () {
     filtrarCapsulas();
 });
+
+function verifyDnD(prefix) {
+  if (prefix === 'ia' && typeof verifyDnDIA === 'function') return verifyDnDIA();
+  if (prefix === 'si' && typeof verifyDnDSI === 'function') return verifyDnDSI();
+  if (prefix === 'bd' && typeof verifyDnDBD === 'function') return verifyDnDBD();
+}
+
+function resetDnD(prefix) {
+  if (prefix === 'ia' && typeof resetDnDIA === 'function') return resetDnDIA();
+  if (prefix === 'si' && typeof resetDnDSI === 'function') return resetDnDSI();
+  if (prefix === 'bd' && typeof resetDnDBD === 'function') return resetDnDBD();
+}
+
+function gradeQuiz(prefix) {
+  if (prefix === 'ia' && typeof gradeQuizIA === 'function') return gradeQuizIA();
+  if (prefix === 'si' && typeof gradeQuizSI === 'function') return gradeQuizSI();
+  if (prefix === 'bd' && typeof gradeQuizBD === 'function') return gradeQuizBD();
+}
