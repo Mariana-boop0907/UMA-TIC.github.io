@@ -554,8 +554,7 @@ function tapZoneToReturnBD(ev, bankId) {
     }
 }
 
-function verifyDnD(prefix) {
-    if (prefix !== 'bd') return;
+function verifyDnDBD() {
     const bank = document.getElementById('bd-dnd-bank');
     const zones = document.querySelectorAll('#uma-full-bd .drop-zone');
     const fb = document.getElementById('bd-dnd-feedback');
@@ -595,10 +594,9 @@ function verifyDnD(prefix) {
     }
 }
 
-function resetDnD(prefix) {
-    if (prefix !== 'bd') return;
+function resetDnDBD() {
     const bank = document.getElementById('bd-dnd-bank');
-    const chips = Array.from(document.querySelectorAll('#uma-full-bd .drag-item')).sort((a, b) => a.id.localeCompare(b.id));
+    const chips = Array.from(document.querySelectorAll('#uma-full-bd .drag-item'));
     chips.forEach(chip => {
         chip.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-950', 'bg-rose-100', 'border-rose-500', 'text-rose-950', 'selected-chip');
         chip.classList.add('bg-white', 'border-purple-200', 'text-slate-900');
@@ -608,8 +606,7 @@ function resetDnD(prefix) {
     if (fb) fb.classList.add('hidden');
 }
 
-function gradeQuiz(prefix) {
-    if (prefix !== 'bd') return;
+function gradeQuizBD() {
     let score = 0;
 
     const q1Sel = document.querySelector('input[name="bd_q1"]:checked');
