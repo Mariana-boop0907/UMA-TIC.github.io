@@ -516,8 +516,7 @@ function tapZoneToReturnSI(ev, bankId) {
     }
 }
 
-function verifyDnD(prefix) {
-    if (prefix !== 'si') return;
+function verifyDnDSI() {
     const bank = document.getElementById('si-dnd-bank');
     const zones = document.querySelectorAll('#uma-full-si .drop-zone');
     const fb = document.getElementById('si-dnd-feedback');
@@ -557,8 +556,7 @@ function verifyDnD(prefix) {
     }
 }
 
-function resetDnD(prefix) {
-    if (prefix !== 'si') return;
+function resetDnDSI() {
     const bank = document.getElementById('si-dnd-bank');
     const chips = Array.from(document.querySelectorAll('#uma-full-si .drag-item')).sort((a, b) => a.id.localeCompare(b.id));
     chips.forEach(chip => {
@@ -570,8 +568,7 @@ function resetDnD(prefix) {
     if (fb) fb.classList.add('hidden');
 }
 
-function gradeQuiz(prefix) {
-    if (prefix !== 'si') return;
+function gradeQuizSI() {
     let score = 0;
 
     const q1Sel = document.querySelector('input[name="si_q1"]:checked');
